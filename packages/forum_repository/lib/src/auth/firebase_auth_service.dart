@@ -31,19 +31,28 @@ class FirebaseAuthService {
   // We re-throw after updating the display name so the BLoC catches a single error.
   Future<void> signUp(
       String email, String password, String displayName) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    // 📚 updateDisplayName writes the name to Firebase Auth's user profile.
-    // Without this, firebaseUser.displayName would be null after sign-up.
-    await credential.user!.updateDisplayName(displayName);
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      // 📚 updateDisplayName writes the name to Firebase Auth's user profile.
+      // Without this, firebaseUser.displayName would be null after sign-up.
+      await credential.user!.updateDisplayName(displayName);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Sign up failed.');
+    }
   }
 
   Future<void> signIn(String email, String password) async {
-    // 📚 throws FirebaseAuthException with .code like 'wrong-password',
-    // 'user-not-found', 'invalid-email'. The BLoC catches this and emits AuthFailure.
-    await _auth.signInWithEmailAndPassword(email: email, password: password);
+    try {
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
+    } on FirebaseAuthException catch (e) {
+      // 📚 We catch FirebaseAuthException HERE and rethrow as a plain Exception.
+      // This means the BLoC never needs to import firebase_auth to read .code or .message.
+      // The BLoC layer stays decoupled from the Firebase SDK — it just sees Exception.
+      throw Exception(e.message ?? 'Sign in failed.');
+    }
   }
 
   Future<void> signOut() async {
