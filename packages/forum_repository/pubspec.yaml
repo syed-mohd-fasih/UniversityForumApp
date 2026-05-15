@@ -1,0 +1,31 @@
+name: forum_repository
+description: "Firebase Auth & Firestore implementation for the University Forums app."
+version: 0.0.1
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 📚 Firebase packages — these are the ONLY place in the project that imports Firebase.
+  # The root app never imports cloud_firestore directly; it only imports this package.
+  firebase_core: ^3.13.1
+  firebase_auth: ^5.5.2
+  cloud_firestore: ^5.6.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # 📚 mockito + build_runner — used in Phase 4 to generate MockForumRepository.
+  # build_runner reads the @GenerateMocks annotation and writes the mock class to a .mocks.dart file.
+  mockito: ^5.4.5
+  build_runner: ^2.4.15
+
+flutter:
+  # This package has no UI assets — it's pure Dart/Firebase logic.
