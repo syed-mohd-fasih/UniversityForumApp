@@ -1,7 +1,15 @@
-// 📚 BARREL EXPORT — the single public face of this package.
-// External code writes: import 'package:forum_repository/forum_repository.dart';
-// and gets access to everything listed below. Files inside lib/src/ are hidden.
-// We add exports here as we build each layer (models → repository → auth service).
+// 📚 BARREL FILE — the single public surface of this package.
+// Everything in lib/src/ is private implementation detail.
+// External code writes ONE import and gets everything below.
+//
+// import 'package:forum_repository/forum_repository.dart';
 
-// Models, abstract repository, and Firebase implementation will be exported here
-// starting in Phase 2. Keeping this file in place now establishes the pattern.
+// Models
+export 'src/models/auth_user.dart';
+export 'src/models/topic.dart';
+export 'src/models/reply.dart';
+
+// Repository interface (abstract class)
+// 📚 We export the ABSTRACT class but NOT FirebaseForumRepository (added Phase 3).
+// The BLoC imports this barrel and sees ForumRepository — never the concrete Firebase class.
+export 'src/repository/forum_repository.dart';
