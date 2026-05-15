@@ -17,6 +17,11 @@ dependencies:
   forum_repository:
     path: packages/forum_repository
 
+  # 📚 firebase_core must be a DIRECT dependency of the root app because main.dart
+  # imports it to call Firebase.initializeApp(). The other Firebase packages
+  # (firebase_auth, cloud_firestore) live only in the forum_repository package.
+  firebase_core: ^3.13.1
+
   # 📚 flutter_bloc — the BLoC state management library.
   # Provides Bloc, BlocBuilder, BlocListener, BlocProvider, etc.
   flutter_bloc: ^9.1.1

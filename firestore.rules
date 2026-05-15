@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /topics/{topicId} {
+      // 📚 request.auth != null means "the user is logged in".
+      // These rules run on Google's servers — no client-side code can bypass them.
+      // Anyone who decompiles the APK and extracts google-services.json can call
+      // Firestore's REST API directly. Rules are the only real security boundary.
+      allow read: if request.auth != null;
+
+      // 📚 request.resource.data is the document being written.
+      // We verify the authorUid the client is trying to write matches the
+      // authenticated user's uid — prevents writing as someone else.
+      allow create: if request.auth != null
+        && request.resource.data.authorUid == request.auth.uid;
+
+      // 📚 No editing or deleting topics — forum posts are permanent.
+      allow update, delete: if false;
+
+      match /replies/{replyId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.authorUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
