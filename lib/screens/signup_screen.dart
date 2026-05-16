@@ -14,7 +14,13 @@ class SignupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthFailure) showErrorSnackBar(context, state.message);
+        if (state is AuthFailure) {
+          showErrorSnackBar(context, state.message);
+        } else if (state is AuthAuthenticated) {
+          // 📚 Same reason as LoginScreen — SplashScreen is no longer in the tree.
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil('/topics', (_) => false);
+        }
       },
       builder: (context, state) {
         return LoadingOverlay(

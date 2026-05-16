@@ -19,6 +19,12 @@ class LoginScreen extends StatelessWidget {
       listener: (context, state) {
         if (state is AuthFailure) {
           showErrorSnackBar(context, state.message);
+        } else if (state is AuthAuthenticated) {
+          // 📚 SplashScreen was removed from the stack when it pushed /login, so
+          // its BlocListener is dead. We listen here instead to handle the redirect
+          // after a successful login.
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil('/topics', (_) => false);
         }
       },
       builder: (context, state) {

@@ -14,8 +14,13 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.authorUid == request.auth.uid;
 
-      // 📚 No editing or deleting topics — forum posts are permanent.
-      allow update, delete: if false;
+      // 📚 Topics can only be updated to increment replyCount — no other field
+      // may change. request.resource.data.diff(resource.data).affectedKeys()
+      // returns the set of fields that differ between the new and existing document.
+      // hasOnly(['replyCount']) ensures nothing else was touched by the client.
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount']);
+      allow delete: if false;
 
       match /replies/{replyId} {
         allow read: if request.auth != null;
